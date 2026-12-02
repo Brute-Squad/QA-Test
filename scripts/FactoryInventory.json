@@ -1,9 +1,9 @@
 {
   "project": "Factory Inventory",
-  "version": "2026-10-26.1",
+  "version": "2026-12-02.1",
   "components": ["Server", "Desktop app", "Phone app"],
   "issueUrl": "https://github.com/Brute-Squad/FactoryInventory/issues/%1",
-  "description": "Manual test scripts for Factory Inventory 0.2.2 Beta: the server, the desktop app and the phone app.",
+  "description": "Manual test scripts for Factory Inventory 0.2.5 Beta: the server, the desktop app and the phone app.",
   "suites": [
     {
       "name": "Installation and setup",
@@ -19,7 +19,7 @@
           "notes": "",
           "steps": [
             {
-              "action": "Run FactoryInventoryServer-<version>-Setup.exe and follow it to the end.",
+              "action": "Open FactoryInventoryServer-<version>-Setup.zip, run FactoryInventoryServer-<version>-Setup.exe from it and follow it to the end.",
               "expected": "Windows asks for permission once. The installer finishes without an error and offers to open the settings program."
             },
             {
@@ -71,7 +71,7 @@
           "notes": "",
           "steps": [
             {
-              "action": "Run FactoryInventory-<version>-Setup.exe to the end and start Factory Inventory.",
+              "action": "Open FactoryInventory-<version>-Setup.zip, run FactoryInventory-<version>-Setup.exe from it to the end and start Factory Inventory.",
               "expected": "The app starts. It finds the server on the same PC or asks for its address under Server > Server Settings."
             },
             {
@@ -80,7 +80,7 @@
             },
             {
               "action": "Log in with the user made in the settings program.",
-              "expected": "The main window shows the tables in the tree on the left. The status bar says who is logged in."
+              "expected": "The main window shows the tables in the tree on the left, under the headings Stock, Production, Machines, Sales and Purchasing. The status bar says who is logged in."
             },
             {
               "action": "Open Help > About Factory Inventory.",
@@ -285,26 +285,30 @@
         {
           "key": "FI-SETUP-011",
           "title": "The download page and the guide",
-          "priority": "Low",
-          "area": "Installer",
-          "preconditions": "The web folder and the guide's import file of one release (build\\website, build\\wiki).",
+          "priority": "Medium",
+          "area": "Web site",
+          "preconditions": "The release under test is published on heyotesoftware.com. A PC with a browser and PowerShell.",
           "notes": "",
           "steps": [
             {
-              "action": "Open the download page.",
-              "expected": "It offers the three packages, with their checksums."
+              "action": "Open https://heyotesoftware.com/download/.",
+              "expected": "The release's paragraph names the version under test and its date, says that the Windows installers come in a .zip file, and links to \"User guide (PDF)\" and \"SHA-256 checksums\". The buttons Download Server, Download Desktop and Get Android App are there."
             },
             {
-              "action": "Check each download against checksums.txt.",
-              "expected": "They match."
+              "action": "Download the two installers, the phone package, the guide and the checksums with the page's buttons and links.",
+              "expected": "FactoryInventoryServer-<version>-Setup.zip, FactoryInventory-<version>-Setup.zip, FactoryInventoryPhone-<version>.apk, FactoryInventory-Guide-<version>.pdf and FactoryInventory-<version>-SHA256.txt - every name with the version under test."
             },
             {
-              "action": "Follow the page's link to the user guide.",
-              "expected": "It leads to the guide's first page once the guide is imported; every link inside the guide leads to a page."
+              "action": "Check each download with Get-FileHash, and the installer inside each .zip once it is unpacked, against the checksums file.",
+              "expected": "Each matches its line: the two .zip files, the two .exe files in them, the .apk and the PDF."
             },
             {
-              "action": "Open the guide's pages on parts and on machines.",
-              "expected": "They describe the screens of this release: the Suppliers list with its Preferred tick, the places picked for stock, shared waste types."
+              "action": "Open the guide PDF: its title page, and the page \"Install the Server\".",
+              "expected": "The title page says the release's version. The page says to open the .zip and run the installer inside it."
+            },
+            {
+              "action": "Follow the guide's pages on files, on the tree and on licenses.",
+              "expected": "They describe the screens of this release: the headings of the tree, the Lists menu, Files..., Enter License Code... and buying a license under Pricing."
             }
           ]
         },
@@ -327,6 +331,36 @@
             {
               "action": "Open the guide's import file (factory-inventory-guide.xml) in a text editor and look at its first <link> line.",
               "expected": "It is https://heyotesoftware.com."
+            }
+          ]
+        },
+        {
+          "key": "FI-SETUP-013",
+          "title": "Buy a license in the shop",
+          "priority": "High",
+          "area": "Web site",
+          "preconditions": "A way to pay on heyotesoftware.com - a card, or a coupon from the vendor that makes the license free (it can be used once per customer). An e-mail address that can be read.",
+          "notes": "The shop issues the license by itself, every five minutes, on the vendor's PC. An order that stays at Processing for more than ten minutes is a failure: give the order number.",
+          "steps": [
+            {
+              "action": "Open https://heyotesoftware.com, then Pricing.",
+              "expected": "Lite and Standard are offered, each with a button to buy it."
+            },
+            {
+              "action": "Buy Lite: go through the checkout with the business's name as the company and pay (or apply the coupon).",
+              "expected": "The order is received; the page and the first e-mail say so."
+            },
+            {
+              "action": "Wait up to ten minutes, then look at the e-mails.",
+              "expected": "An e-mail says the order is complete, with the license's line showing \"License code\" and the code. Another e-mail, a note on the order, gives the code too."
+            },
+            {
+              "action": "Log in to the site and open My account > Orders > the order.",
+              "expected": "The order is Completed, and its line shows the License code."
+            },
+            {
+              "action": "Apply the code to a server on the Free edition (FI-SRV-013).",
+              "expected": "The server runs the Lite edition, licensed to the business that was typed as the company, with Updates until a year from today."
             }
           ]
         }
@@ -1891,7 +1925,7 @@
               "expected": "Extruder is offered. Choose it."
             },
             {
-              "action": "Open Lists > Machine Attribute Groups (phone: Groups and Categories).",
+              "action": "Open Lists > Machine Attribute Groups (phone: the first page's menu, Lists).",
               "expected": "Extruder is there, made by typing its name."
             },
             {
@@ -2602,7 +2636,7 @@
               "expected": "The line says both models; Save is enabled."
             },
             {
-              "action": "Save, and look at the Waste Types list.",
+              "action": "Save, and open Lists > Waste Types.",
               "expected": "The Machine models column says both."
             },
             {
@@ -3082,6 +3116,137 @@
       ]
     },
     {
+      "name": "Files of a record",
+      "description": "Files kept with parts, products, customers and manufacturers: added, opened, saved, renamed, deleted - on the desktop and the phone.",
+      "cases": [
+        {
+          "key": "FI-FILES-001",
+          "tags": ["smoke"],
+          "title": "Keep a file with a part, open it and save it",
+          "priority": "High",
+          "area": "Desktop",
+          "preconditions": "A part. A PDF data sheet and a picture on the PC.",
+          "notes": "",
+          "steps": [
+            {
+              "action": "Select the part, press Edit, then Files... on its form.",
+              "expected": "A dialog \"Files of <part>\" with Add Files..., Edit..., Delete..., Open and Save As...; it says that files can also be dropped there."
+            },
+            {
+              "action": "Press Add Files... and choose the PDF and the picture together.",
+              "expected": "Both are listed with Name, Size, Type, Added (today), By (you) and Description."
+            },
+            {
+              "action": "Double-click the PDF.",
+              "expected": "It opens in the PC's PDF reader."
+            },
+            {
+              "action": "Select the picture and press Save As..., then save it into a folder.",
+              "expected": "The file there is the same as the one added: compare them with Get-FileHash."
+            },
+            {
+              "action": "Drag another file from Explorer onto the dialog.",
+              "expected": "It is added like the others."
+            },
+            {
+              "action": "Close the dialog, press Save on the part, then choose Data > Files of Selected... (or right-click the part > Files...).",
+              "expected": "The same dialog with the three files."
+            }
+          ]
+        },
+        {
+          "key": "FI-FILES-002",
+          "title": "Files are locked with the record, and named as files can be named",
+          "priority": "Medium",
+          "area": "Desktop",
+          "preconditions": "A product with a file. A file larger than 20 MB. A user whose group may see products and not change them.",
+          "notes": "",
+          "steps": [
+            {
+              "action": "Without pressing Edit on the product, open Files...",
+              "expected": "Open and Save As... work. Add Files..., Edit... and Delete... cannot be pressed; the dialog says to press Edit on the record first."
+            },
+            {
+              "action": "Press Edit on the product, open Files..., select the file and press Edit... Rename it to \"data:sheet?.pdf\".",
+              "expected": "Refused: a name cannot have \\ / : * ? \" < > | in it. The file keeps its name."
+            },
+            {
+              "action": "Rename it to \"Data sheet rev B.pdf\" and give it a description.",
+              "expected": "The list shows the new name and the description."
+            },
+            {
+              "action": "Add the file larger than 20 MB.",
+              "expected": "Refused before it is sent: the file's size and that the server takes files of up to 20 MB."
+            },
+            {
+              "action": "Delete the file.",
+              "expected": "Asked first; then it is gone from the list. A copy saved elsewhere stays."
+            },
+            {
+              "action": "Log in as the user who may only see products and open the product's Files...",
+              "expected": "The files are listed and can be opened; nothing can be added, renamed or deleted."
+            }
+          ]
+        },
+        {
+          "key": "FI-FILES-003",
+          "title": "A record's files go with it, and not with its clone",
+          "priority": "Medium",
+          "area": "Desktop",
+          "preconditions": "A part with two files, a customer and a manufacturer with one file each.",
+          "notes": "",
+          "steps": [
+            {
+              "action": "Clone the part and open the clone's Files...",
+              "expected": "The clone has no files; the part still has both."
+            },
+            {
+              "action": "Delete the part.",
+              "expected": "The question before the delete says that its 2 files go with it."
+            },
+            {
+              "action": "Delete it, and look for its files from another app.",
+              "expected": "They are gone with the part."
+            },
+            {
+              "action": "Open the customer's and the manufacturer's Files...",
+              "expected": "Each lists its own file, and only that."
+            },
+            {
+              "action": "Make a backup by hand and look at its size against the one before the files were added.",
+              "expected": "The backup is larger by about the files' size: files are kept in the database."
+            }
+          ]
+        },
+        {
+          "key": "FI-FILES-004",
+          "title": "Files on the phone",
+          "priority": "Medium",
+          "area": "Phone",
+          "preconditions": "A part with a PDF file. A file on the phone.",
+          "notes": "",
+          "steps": [
+            {
+              "action": "Open the part on the phone and tap Files.",
+              "expected": "The Files page lists the PDF with its size, when and by whom it was added."
+            },
+            {
+              "action": "Tap the PDF, then Save to Phone, and choose a folder.",
+              "expected": "Saved; the phone's Files app opens it from there."
+            },
+            {
+              "action": "Tap Edit on the part, open Files and tap Add File; choose the file on the phone.",
+              "expected": "It is added under its own name and is listed in the desktop app's Files... too."
+            },
+            {
+              "action": "Without Edit, open Files again.",
+              "expected": "Add File is not offered."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "The phone app",
       "description": "What is particular to the phone.",
       "cases": [
@@ -3399,7 +3564,7 @@
           "steps": [
             {
               "action": "Open Help > About.",
-              "expected": "Edition Free, the connections allowed and in use, and \"At most 25 products\"."
+              "expected": "Edition Free, the connections allowed and in use, and \"At most 25 products\". There are two buttons for a license: Apply License File... and Enter License Code..."
             },
             {
               "action": "Press Apply License File... and choose a text file that is no license.",
@@ -3633,6 +3798,66 @@
               "expected": "The server refuses it and says to update the app; the waste type keeps its models."
             }
           ]
+        },
+        {
+          "key": "FI-SRV-013",
+          "title": "A license fetched with its license code",
+          "priority": "High",
+          "area": "Desktop and phone",
+          "preconditions": "A server on the Free edition. A license code from the vendor that is not applied to another server (FI-SETUP-013 gives one). The PC and the phone reach the internet. An administrator and a user who is not one.",
+          "notes": "The code is the only thing an app sends to the vendor, and only when this is pressed. Several wrong codes in a row are slowed down: wait half a minute when it says so.",
+          "steps": [
+            {
+              "action": "Log in as the user who is no administrator and open Help > About Factory Inventory...",
+              "expected": "Enter License Code... and Apply License File... are there and cannot be pressed."
+            },
+            {
+              "action": "Log in as an administrator, open About and press Enter License Code... Type a code with a letter missing.",
+              "expected": "Refused: \"That is not a license code. A code is four groups of five letters and digits, like K7QF2-9MXTD-4HWRA-B6PNC.\" The edition stays Free."
+            },
+            {
+              "action": "Press it again and type a code of the right form that was never issued (change one letter of the real one).",
+              "expected": "\"There is no license for this code. Check it against what you were sent.\" The edition stays Free."
+            },
+            {
+              "action": "Press it again and type the real code.",
+              "expected": "It says that the server now runs the edition of the license, licensed to its business. About shows the edition, the business, the apps allowed and Updates until."
+            },
+            {
+              "action": "Restart the server and open About again.",
+              "expected": "The license is still in force: it was kept by the server, not fetched again."
+            },
+            {
+              "action": "On the phone, as an administrator, open About > Enter License Code and type the code once more.",
+              "expected": "The same license is applied again, with the same sentence; nothing else changes."
+            }
+          ]
+        },
+        {
+          "key": "FI-SRV-014",
+          "title": "An app that sat idle saves at once",
+          "priority": "High",
+          "area": "Desktop and phone",
+          "preconditions": "A server on another PC than the app, reached over the network. A part.",
+          "notes": "The server lets go of a connection that was idle for 15 seconds; an app that sent its save on such a connection lost it. Try the waits more than once: the failure, where it is, does not come every time.",
+          "steps": [
+            {
+              "action": "In the desktop app select the part, press Edit, change its description and do nothing for 30 seconds.",
+              "expected": "Nothing happens while it waits."
+            },
+            {
+              "action": "Press Save.",
+              "expected": "Saved at the first press: no error about the connection or the network, and the list shows the new description."
+            },
+            {
+              "action": "Leave the app alone for two minutes, then select another table and the part again.",
+              "expected": "The list and the form load at once, without an error."
+            },
+            {
+              "action": "On the phone, open the part, tap Edit, change the description, wait 30 seconds and tap Save.",
+              "expected": "Saved at the first tap."
+            }
+          ]
         }
       ]
     },
@@ -3842,6 +4067,66 @@
             {
               "action": "In the server's settings program open Advanced... and Uninstall the Server...",
               "expected": "Both fit the screen."
+            }
+          ]
+        },
+        {
+          "key": "FI-UI-009",
+          "title": "The tables are listed under headings",
+          "priority": "Medium",
+          "area": "Desktop and phone",
+          "preconditions": "A part, and a customer order. The desktop app and the phone logged in.",
+          "notes": "",
+          "steps": [
+            {
+              "action": "Look at the tree of the desktop app.",
+              "expected": "Five headings in this order: Stock (Part Inventory, Parts, Products), Production (Assemblies, Assembly Templates, Job Templates, Jobs), Machines (Machines), Sales (Customer Orders, Customers), Purchasing (Manufacturers, Purchase Orders, Suppliers). Beside each heading stand its tables' names."
+            },
+            {
+              "action": "Select the Parts table, then click the heading Sales.",
+              "expected": "The heading only opens or closes: the list of parts stays as it was."
+            },
+            {
+              "action": "Close the headings Stock and Sales, then close the app and start it again.",
+              "expected": "Stock and Sales are still closed; the others are open."
+            },
+            {
+              "action": "With Stock closed, choose Scan > Scan Bar Code... and type the part's ID.",
+              "expected": "The part is shown, and the heading Stock is opened for it."
+            },
+            {
+              "action": "Look at the phone's first page.",
+              "expected": "The same five headings in the same order, each with its tables in the order of their names."
+            }
+          ]
+        },
+        {
+          "key": "FI-UI-010",
+          "title": "The short tables are in the Lists menu, not the tree",
+          "priority": "Medium",
+          "area": "Desktop and phone",
+          "preconditions": "An administrator logged in to the desktop app and the phone.",
+          "notes": "",
+          "steps": [
+            {
+              "action": "Look for Categories, Machine Groups, the attribute groups and Waste Types in the desktop's tree.",
+              "expected": "None of them is there."
+            },
+            {
+              "action": "Open the Lists menu.",
+              "expected": "Categories, Machine Attribute Groups, Machine Groups, Part Attribute Groups, Product Attribute Groups and Waste Types."
+            },
+            {
+              "action": "Choose Lists > Waste Types, add a waste type, edit it and delete it.",
+              "expected": "Each in a dialog of its own, with Add, Edit and Delete; the list follows."
+            },
+            {
+              "action": "On the phone, open the first page's menu > Lists.",
+              "expected": "The same short tables; none of them is listed on the first page itself."
+            },
+            {
+              "action": "As a user whose group may only see Waste Types, open Lists > Waste Types.",
+              "expected": "The list is shown; Add, Edit and Delete cannot be pressed."
             }
           ]
         }
