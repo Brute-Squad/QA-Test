@@ -1,9 +1,9 @@
 {
   "project": "Factory Inventory",
-  "version": "2026-12-02.1",
+  "version": "2026-12-02.2",
   "components": ["Server", "Desktop app", "Phone app"],
   "issueUrl": "https://github.com/Brute-Squad/FactoryInventory/issues/%1",
-  "description": "Manual test scripts for Factory Inventory 0.2.5 Beta: the server, the desktop app and the phone app.",
+  "description": "Manual test scripts for Factory Inventory 0.2.6 Beta: the server, the desktop app and the phone app.",
   "suites": [
     {
       "name": "Installation and setup",
@@ -159,6 +159,10 @@
             {
               "action": "Go back to \"Keep my data\" and uninstall.",
               "expected": "The server is removed. The data folder C:\\ProgramData\\FactoryInventory\\Server is still there with the database and backups."
+            },
+            {
+              "action": "Open Windows Settings > Apps > Installed apps.",
+              "expected": "Factory Inventory Server is not listed any more."
             },
             {
               "action": "Install the server again and log in.",
@@ -361,6 +365,70 @@
             {
               "action": "Apply the code to a server on the Free edition (FI-SRV-013).",
               "expected": "The server runs the Lite edition, licensed to the business that was typed as the company, with Updates until a year from today."
+            }
+          ]
+        },
+        {
+          "key": "FI-SETUP-014",
+          "title": "The server is listed once in Windows' list of apps",
+          "priority": "Medium",
+          "area": "Installer",
+          "preconditions": "A PC where Windows Settings > Apps lists Factory Inventory Server more than once, or where an installation's folder was deleted by hand (a server of 0.1.x in D:\\Factory, say), so that an entry whose uninstaller is gone is listed. The server installer of the build under test.",
+          "notes": "Before 0.2.6 every installation added an entry of its own, and an entry of an installation that was not uninstalled stayed for good; clicking it only said that a file is missing.",
+          "steps": [
+            {
+              "action": "Open Windows Settings > Apps > Installed apps and search for Factory Inventory. Note the entries and their versions.",
+              "expected": "There is more than one Factory Inventory Server entry, or one whose folder is gone."
+            },
+            {
+              "action": "Run the server installer and let it finish (over the installed version, if there is one).",
+              "expected": "It finishes as usual; data and settings are kept."
+            },
+            {
+              "action": "Close Settings, open Settings > Apps > Installed apps again and search for Factory Inventory.",
+              "expected": "Factory Inventory Server is listed once, with the new version. The entries of the old installations are gone."
+            },
+            {
+              "action": "Run the same installer once more, over itself.",
+              "expected": "Factory Inventory Server is still listed once."
+            },
+            {
+              "action": "Do the same with the desktop app's installer.",
+              "expected": "Factory Inventory is listed once, with the new version."
+            }
+          ]
+        },
+        {
+          "key": "FI-SETUP-015",
+          "title": "Uninstalling from Windows' list of apps stops the server",
+          "priority": "High",
+          "area": "Installer",
+          "preconditions": "An installed server that is running, with data, and the desktop app connected to it.",
+          "notes": "Before 0.2.6 an uninstall could fail or hang when the server did not stop in time: its files stayed in use.",
+          "steps": [
+            {
+              "action": "Leave the desktop app connected. Open Windows Settings > Apps > Installed apps, choose Factory Inventory Server and Uninstall; allow it when Windows asks, and go through the uninstaller.",
+              "expected": "It finishes within about a minute without an error about files that cannot be removed."
+            },
+            {
+              "action": "Open Task Manager > Details and Services.",
+              "expected": "No FactoryServer.exe is running and there is no service FactoryServer."
+            },
+            {
+              "action": "Look at C:\\Program Files\\Factory Inventory Server and at Settings > Apps.",
+              "expected": "The folder is gone and Factory Inventory Server is not listed."
+            },
+            {
+              "action": "Open C:\\ProgramData\\FactoryInventory\\Server\\setup.log.",
+              "expected": "Its last lines say that the service was removed and the data was kept. The database is still in the data folder."
+            },
+            {
+              "action": "Install the server again, restart the PC, and as soon as Windows has started uninstall it again from Settings > Apps.",
+              "expected": "The uninstall finishes as before, although the server was still starting; nothing of it is left running."
+            },
+            {
+              "action": "Install the server once more and log in from the desktop app.",
+              "expected": "The old login and all records are there."
             }
           ]
         }
